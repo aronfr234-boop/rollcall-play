@@ -32,6 +32,7 @@ img{display:none;width:200px;margin:20px auto 0;border-radius:16px}
 </main>
 <script>
 const by=id=>document.getElementById(id);
+let opened=false;
 async function load(){
   try{
     // A new address each time, so phones never show a saved old version.
@@ -40,6 +41,9 @@ async function load(){
     if(!/^exp:\/\/u\.expo\.dev\//.test(url))throw Error('Unexpected link');
     by('open').href=url;by('open').textContent='Open Rollcall';
     by('qr').src='qr.png'+stamp;
+    // On phones and tablets, go straight to Expo Go, once per visit. The button
+    // stays for anyone whose browser blocks this or asks first.
+    if(!opened&&navigator.maxTouchPoints>0){opened=true;setTimeout(()=>{location.href=url;},50);}
     by('when').textContent='Updated '+new Date(updated).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
   }catch{
     if(!by('open').href){by('open').textContent='Couldn’t load';by('status').textContent='Check your connection and refresh this page.';}
